@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useContext } from 'react';
+import React, { useEffect, useState, useContext, useCallback, useMemo } from 'react';
 import axios from 'axios';
 import { Store } from '../Store';
 import { Helmet } from 'react-helmet-async';
@@ -15,11 +15,12 @@ export default function AdminUserListScreen() {
   const [deleteId, setDeleteId] = useState(null);
   const [search,   setSearch]   = useState('');
 
-  const authHeader = { headers: { Authorization: `Bearer ${userInfo?.token}` } };
+  const authHeader = useMemo(
+    () => ({ headers: { Authorization: `Bearer ${userInfo?.token}` } }),
+    [userInfo?.token]
+  );
 
-  useEffect(() => { fetchUsers(); }, []);
-
-  const fetchUsers = async () => {
+  const fetchUsers = useCallback(async () => {
     setLoading(true);
     try {
       const { data } = await axios.get('/api/users', authHeader);
@@ -27,7 +28,9 @@ export default function AdminUserListScreen() {
     } catch (err) {
       setError('Failed to load users.');
     } finally { setLoading(false); }
-  };
+  }, [authHeader]);
+
+  useEffect(() => { fetchUsers(); }, [fetchUsers]);
 
   const toggleAdmin = async (user) => {
     if (user._id === userInfo._id) {

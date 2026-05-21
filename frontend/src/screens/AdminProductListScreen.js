@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useContext } from 'react';
+import React, { useEffect, useState, useContext, useCallback, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { Store } from '../Store';
@@ -19,13 +19,12 @@ export default function AdminProductListScreen() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
-  const authHeader = { headers: { Authorization: `Bearer ${userInfo?.token}` } };
+  const authHeader = useMemo(
+    () => ({ headers: { Authorization: `Bearer ${userInfo?.token}` } }),
+    [userInfo?.token]
+  );
 
-  useEffect(() => {
-    fetchProducts();
-  }, []);
-
-  const fetchProducts = async () => {
+  const fetchProducts = useCallback(async () => {
     setLoading(true);
     try {
       const { data } = await axios.get('/api/products', authHeader);
@@ -33,7 +32,11 @@ export default function AdminProductListScreen() {
     } catch (err) {
       setError('Failed to load products.');
     } finally { setLoading(false); }
-  };
+  }, [authHeader]);
+
+  useEffect(() => {
+    fetchProducts();
+  }, [fetchProducts]);
 
   const createHandler = async () => {
     setCreating(true);

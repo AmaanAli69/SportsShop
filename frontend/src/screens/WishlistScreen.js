@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useContext } from 'react';
+import React, { useEffect, useState, useContext, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { Row, Col } from 'react-bootstrap';
@@ -17,7 +17,10 @@ export default function WishlistScreen() {
   const [error,    setError]    = useState('');
   const [removing, setRemoving] = useState(null); // productId being removed
 
-  const authHeader = { headers: { Authorization: `Bearer ${userInfo?.token}` } };
+  const authHeader = useMemo(
+    () => ({ headers: { Authorization: `Bearer ${userInfo?.token}` } }),
+    [userInfo?.token]
+  );
 
   useEffect(() => {
     const fetchWishlist = async () => {
@@ -31,7 +34,7 @@ export default function WishlistScreen() {
       } finally { setLoading(false); }
     };
     if (userInfo) fetchWishlist();
-  }, [userInfo]);
+  }, [userInfo, authHeader, dispatch]);
 
   const removeFromWishlist = async (productId) => {
     setRemoving(productId);

@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState, useRef } from 'react';
+import React, { useContext, useEffect, useState, useRef, useMemo } from 'react';
 import axios from 'axios';
 import { useParams, Link } from 'react-router-dom';
 import { Row, Col } from 'react-bootstrap';
@@ -37,7 +37,10 @@ export default function OrderScreen() {
   const paypalContainerRef = useRef(null);
   const buttonsRendered    = useRef(false);
 
-  const authHeader = { headers: { Authorization: `Bearer ${userInfo?.token}` } };
+  const authHeader = useMemo(
+    () => ({ headers: { Authorization: `Bearer ${userInfo?.token}` } }),
+    [userInfo?.token]
+  );
 
   // ── Fetch order ────────────────────────────────────────────────────────────
   useEffect(() => {
@@ -50,7 +53,7 @@ export default function OrderScreen() {
       } finally { setLoading(false); }
     };
     if (userInfo) fetchOrder();
-  }, [orderId, userInfo]);
+  }, [orderId, userInfo, authHeader]);
 
   // ── Load PayPal SDK once order is known and unpaid ─────────────────────────
   useEffect(() => {
@@ -117,7 +120,7 @@ export default function OrderScreen() {
         setPaypalError('Payment cancelled.');
       },
     }).render(paypalContainerRef.current);
-  }, [paypalReady, order, orderId]);
+  }, [paypalReady, order, orderId, authHeader]);
 
   // ── Loading / error states ─────────────────────────────────────────────────
   if (loading) return (

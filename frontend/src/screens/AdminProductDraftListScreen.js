@@ -1,5 +1,5 @@
-import React, { useEffect, useState, useContext } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useEffect, useState, useContext, useCallback, useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { Store } from '../Store';
 import { Helmet } from 'react-helmet-async';
@@ -19,10 +19,12 @@ const SOURCE_LABELS = {
 };
 
 export default function AdminProductDraftListScreen() {
-  const navigate = useNavigate();
   const { state } = useContext(Store);
   const { userInfo } = state;
-  const authHeader = { headers: { Authorization: `Bearer ${userInfo?.token}` } };
+  const authHeader = useMemo(
+    () => ({ headers: { Authorization: `Bearer ${userInfo?.token}` } }),
+    [userInfo?.token]
+  );
 
   const [drafts,      setDrafts]      = useState([]);
   const [loading,     setLoading]     = useState(true);
@@ -31,9 +33,7 @@ export default function AdminProductDraftListScreen() {
   const [publishing,  setPublishing]  = useState(null);
   const [rejectId,    setRejectId]    = useState(null);
 
-  useEffect(() => { fetchDrafts(); }, []);
-
-  const fetchDrafts = async () => {
+  const fetchDrafts = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
@@ -44,7 +44,9 @@ export default function AdminProductDraftListScreen() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [authHeader]);
+
+  useEffect(() => { fetchDrafts(); }, [fetchDrafts]);
 
   const publishHandler = async (id) => {
     setPublishing(id);
