@@ -1,0 +1,19 @@
+User-agent: *
+Allow: /
+
+# Block admin pages from indexing
+Disallow: /admin/
+Disallow: /cart
+Disallow: /checkout
+Disallow: /placeorder
+Disallow: /order/
+Disallow: /orderhistory
+Disallow: /profile
+Disallow: /signin
+Disallow: /register
+Disallow: /wishlist
+Disallow: /shipping
+Disallow: /payment
+
+# Sitemap location
+Sitemap: https://www.sportsshop.com/sitemap.xml
